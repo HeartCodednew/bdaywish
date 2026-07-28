@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Memory Vault 🌸</title>
+    <!-- Aesthetic Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Montserrat:wght@400;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* Blue Highlight बंद करण्यासाठी */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent; /* Mobile click highlight घालवण्यासाठी */
+        }
+
+        body {
+            background: #fff0f3;
+            background-image: radial-gradient(circle at 50% 30%, #ffffff 0%, #fde2e4 60%, #ffcad4 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .instruction-tag {
+            color: #b56576;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 10px rgba(181, 101, 118, 0.2);
+        }
+
+        /* 3D BOOK CONTAINER */
+        .book-stage {
+            perspective: 2000px;
+            width: 100%;
+            max-width: 800px;
+            height: 520px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .book {
+            position: relative;
+            width: 760px;
+            height: 500px;
+            transform: translateX(-25%);
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d;
+            border-radius: 12px;
+        }
+
+        .book.opened {
+            transform: translateX(0);
+        }
+
+        /* Spine Effect */
+        .book::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(to right, 
+                rgba(181, 101, 118, 0.3) 0%, 
+                rgba(255, 255, 255, 0.8) 50%, 
+                rgba(181, 101, 118, 0.3) 100%);
+            z-index: 20;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .book.opened::before {
+            opacity: 1;
+        }
+
+        /* PAGE LEAF STRUCTURE */
+        .paper-leaf {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            top: 0;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .paper-leaf.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Front and Back Sides */
+        .page-front, .page-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            background: #ffffff;
+            padding: 35px 30px;
+            box-shadow: inset 0 0 25px rgba(255, 182, 193, 0.15);
+            border: 1px solid #f8edeb;
+            border-radius: 0 12px 12px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .page-back {
+            transform: rotateY(180deg);
+            border-radius: 12px 0 0 12px;
+            box-shadow: inset -10px 0 20px rgba(255, 182, 193, 0.15);
+        }
+
+        .page-front {
+            box-shadow: inset 10px 0 20px rgba(255, 182, 193, 0.15);
+        }
+
+        /* SOFT PINK & WHITE COVER STYLES */
+        .cover-front {
+            background: linear-gradient(135deg, #fde2e4 0%, #fff0f3 50%, #ffcad4 100%) !important;
+            border: 3px solid #f4acb7 !important;
+            color: #6d597a;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            padding: 20px !important;
+            box-shadow: 0 15px 35px rgba(225, 112, 137, 0.25), inset 0 0 30px rgba(255, 255, 255, 0.8) !important;
+        }
+
+        /* Inner White Card */
+        .cover-glass-card {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px dashed #f4acb7;
+            border-radius: 12px;
+            padding: 18px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Top Pastel Tag */
+        .cover-top-tag {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #b56576;
+            text-transform: uppercase;
+            background: #ffe5ec;
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid #f4acb7;
+        }
+
+        /* Title Styling */
+        .cover-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 1.35rem;
+            letter-spacing: 2px;
+            color: #6d597a;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .cover-subtitle {
+            font-size: 0.8rem;
+            color: #b56576;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        /* SQUARE PHOTO FRAME IN PASTEL PINK */
+        .square-photo-frame {
+            width: 150px;
+            height: 150px;
+            border-radius: 12px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 8px 20px rgba(181, 101, 118, 0.25);
+            padding: 4px;
+            background: linear-gradient(135deg, #f4acb7, #ffcad4);
+            margin: 6px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .square-photo-frame img {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            object-fit: cover;
+            pointer-events: none; /* इमेज ड्रॅग होण्यापासून रोखण्यासाठी */
+        }
+
+        /* Script Quote Accent */
+        .cover-quote {
+            font-family: 'Alex Brush', cursive;
+            font-size: 1.8rem;
+            color: #e56b6f;
+            margin: 2px 0;
+        }
+
+        /* Soft Pink Action Button */
+        .click-badge {
+            background: linear-gradient(135deg, #e56b6f 0%, #b56576 100%);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 8px 22px;
+            border-radius: 25px;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(229, 107, 111, 0.35);
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.96); opacity: 0.9; }
+            100% { transform: scale(1.04); opacity: 1; box-shadow: 0 6px 20px rgba(229, 107, 111, 0.5); }
+        }
+
+        /* TEXT CONTENT STYLES FOR INSIDE PAGES */
+        .page-header {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: #b56576;
+            text-transform: uppercase;
+            border-bottom: 1px solid #ffe5ec;
+            padding-bottom: 6px;
+        }
+
+        .page-body {
+            font-size: 1.1rem;
+            line-height: 26px;
+            color: #4a1525;
+            margin-top: 15px;
+            flex: 1;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .page-body p {
+            margin-bottom: 18px;
+        }
+
+        .polaroid-frame {
+            width: 100%;
+            height: 180px;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ffe5ec;
+            box-shadow: 0 8px 18px rgba(181, 101, 118, 0.1);
+            margin: 10px 0;
+        }
+
+        .polaroid-frame img {
+            width: 100%;
+            height: 100%;
+            border-radius: 6px;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .page-number {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #eaac8b;
+            text-align: center;
+        }
+
+        /* CONTROLS */
+        .book-controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .btn-nav {
+            background: #ffffff;
+            color: #b56576;
+            border: 2px solid #f4acb7;
+            padding: 10px 24px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(225, 112, 137, 0.15);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: #e56b6f;
+            color: #ffffff;
+            border-color: #e56b6f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 107, 111, 0.35);
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        @media (max-width: 800px) {
+            .book-stage { height: 480px; }
+            .book { width: 100%; height: 460px; }
+            .page-body { font-size: 0.95rem; line-height: 22px; }
+            .page-front, .page-back { padding: 20px 15px; }
+            .polaroid-frame { height: 130px; }
+            .square-photo-frame { width: 125px; height: 125px; }
+            .cover-title { font-size: 1.1rem; }
+            .cover-quote { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;"> <!-- Right Click Disable -->
+
+    <div class="instruction-tag">🌸 Tap Cover to Unlock Memories 🌸</div>
+
+    <div class="book-stage">
+        <div class="book" id="book">
+
+            <!-- LEAF 1 (Soft Pink Cover & Page 1) -->
+            <div class="paper-leaf" id="leaf1" style="z-index: 4;">
+                <div class="page-front cover-front">
+                    <div class="cover-glass-card">
+                        <div class="cover-top-tag">LIMITED EDITION • 2026</div>
+
+                        <div>
+                            <div class="cover-title">THE MEMORY BOOK</div>
+                            <div class="cover-subtitle">A Special Collection</div>
+                        </div>
+
+                        <div class="square-photo-frame">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" alt="Cover Photo">
+                        </div>
+
+                        <div class="cover-quote">For the moments we treasure...</div>
+
+                        <div class="click-badge">TAP TO UNLOCK ✦</div>
+                    </div>
+                </div>
+                <div class="page-back">
+                    <div class="page-header">CHAPTER 01 • WELCOME</div>
+                    <div class="page-body">
+                        <p><strong>Dearest,</strong></p>
+                        <p>I am opening this digital book on a very quiet evening. In a world full of fast scrolls and temporary messages, I wanted to create something timeless just for you.</p>
+                        <p>Every page inside holds a special memory and a quiet appreciation for who you are...</p>
+                    </div>
+                    <div class="page-number">01</div>
+                </div>
+            </div>
+
+            <!-- LEAF 2 (Page 2 & Page 3) -->
+            <div class="paper-leaf" id="leaf2" style="z-index: 3;">
+                <div class="page-front">
+                    <div class="page-header">CHAPTER 02 • THE BEGINNING</div>
+                    <div class="page-body">
+                        <p>Looking back, some connections are just destined to happen seamlessly.</p>
+                        <div class="polaroid-frame">
+                            <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600&q=80" alt="Memory">
+                        </div>
+                        <p>Out of everyone around, our paths crossed, and every moment shared since has been genuinely special.</p>
+                    </div>
+                    <div class="page-number">02</div>
+                </div>
+                <div class="page-back">
+                    <div class="page-header">CHAPTER 03 • UNSPOKEN MOMENTS</div>
+                    <div class="page-body">
+                        <p>It’s the subtle things that make all the difference—the way you smile, your thoughtful perspective, and how authentic you stay in every situation.</p>
+                        <p>You carry a gentle confidence that shines naturally without ever needing to shout.</p>
+                    </div>
+                    <div class="page-number">03</div>
+                </div>
+            </div>
+
+            <!-- LEAF 3 (Page 4 & Page 5) -->
+            <div class="paper-leaf" id="leaf3" style="z-index: 2;">
+                <div class="page-front">
+                    <div class="page-header">CHAPTER 04 • CAPTURED TIME</div>
+                    <div class="page-body">
+                        <div class="polaroid-frame">
+                            <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80" alt="Memory 2">
+                        </div>
+                        <p>If I tried to list every single reason why you inspire me, I’d run out of pages before finishing.</p>
+                    </div>
+                    <div class="page-number">04</div>
+                </div>
+                <div class="page-back">
+                    <div class="page-header">CHAPTER 05 • REFLECTIONS</div>
+                    <div class="page-body">
+                        <p>As days pass and life gets busier, some things remain constant—like the respect and warm admiration I hold for you.</p>
+                        <p>Thank you for simply being you, and for bringing your light into my world.</p>
+                    </div>
+                    <div class="page-number">05</div>
+                </div>
+            </div>
+
+            <!-- LEAF 4 (Page 6 & Back Cover) -->
+            <div class="paper-leaf" id="leaf4" style="z-index: 1;">
+                <div class="page-front">
+                    <div class="page-header">CHAPTER 06 • ETERNITY</div>
+                    <div class="page-body">
+                        <p>This book ends here, but the genuine appreciation stays timeless.</p>
+                        <p style="margin-top: 40px; font-family: 'Alex Brush', cursive; font-size: 2.2rem; text-align: center; color: #e56b6f;">Always & Forever</p>
+                    </div>
+                    <div class="page-number">06</div>
+                </div>
+                <div class="page-back cover-front">
+                    <div class="cover-glass-card" style="justify-content: center;">
+                        <div class="cover-title" style="font-size: 1.1rem; color: #6d597a;">THE END</div>
+                        <p style="font-size: 0.75rem; color: #b56576; letter-spacing: 2px; margin-top: 10px;">PRESERVED FOREVER • 2026</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="book-controls">
+        <button class="btn-nav" id="prevBtn" onclick="prevPage()" disabled>← PREVIOUS</button>
+        <button class="btn-nav" id="nextBtn" onclick="nextPage()">UNLOCK BOOK →</button>
+    </div>
+
+    <script>
+        const book = document.getElementById('book');
+        const leaves = [
+            document.getElementById('leaf1'),
+            document.getElementById('leaf2'),
+            document.getElementById('leaf3'),
+            document.getElementById('leaf4')
+        ];
+
+        let currentLeaf = 0;
+        const totalLeaves = leaves.length;
+
+        function updateZIndex() {
+            leaves.forEach((leaf, index) => {
+                if (index < currentLeaf) {
+                    leaf.style.zIndex = index + 1;
+                } else {
+                    leaf.style.zIndex = totalLeaves - index;
+                }
+            });
+        }
+
+        function nextPage() {
+            if (currentLeaf < totalLeaves) {
+                if (currentLeaf === 0) {
+                    book.classList.add('opened');
+                }
+                leaves[currentLeaf].classList.add('flipped');
+                currentLeaf++;
+                updateZIndex();
+                updateButtons();
+            }
+        }
+
+        function prevPage() {
+            if (currentLeaf > 0) {
+                currentLeaf--;
+                leaves[currentLeaf].classList.remove('flipped');
+                if (currentLeaf === 0) {
+                    book.classList.remove('opened');
+                }
+                updateZIndex();
+                updateButtons();
+            }
+        }
+
+        function updateButtons() {
+            document.getElementById('prevBtn').disabled = currentLeaf === 0;
+            
+            if (currentLeaf === 0) {
+                document.getElementById('nextBtn').textContent = "UNLOCK BOOK →";
+            } else if (currentLeaf === totalLeaves) {
+                document.getElementById('nextBtn').textContent = "THE END ✓";
+                document.getElementById('nextBtn').disabled = true;
+            } else {
+                document.getElementById('nextBtn').textContent = "NEXT PAGE →";
+                document.getElementById('nextBtn').disabled = false;
+            }
+        }
+
+        leaves.forEach((leaf, index) => {
+            leaf.addEventListener('click', () => {
+                if (index === currentLeaf) {
+                    nextPage();
+                } else if (index === currentLeaf - 1) {
+                    prevPage();
+                }
+            });
+        });
+
+        updateZIndex();
+    </script>
+</body>
+</html>
